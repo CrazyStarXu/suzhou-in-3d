@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>水城苏州 · 三维沙盘</title>
-<meta name="description" content="点击地标，进入苏式园林、虎丘塔、金鸡湖与古城水巷四个独立的 3D 场景。">
+<meta name="description" content="旋转苏州沙盘，点进金鸡湖看摩天轮和帆船，去古城水巷看乌篷船，或到园林观鱼、虎丘看飞燕。">
 <meta property="og:title" content="水城苏州 · Suzhou in 3D">
 <meta property="og:description" content="从白墙黛瓦到金鸡湖天际线，转一转这座微缩苏州。">
 <meta property="og:type" content="website">
@@ -62,12 +62,16 @@ body:not([data-scene=city]) footer{color:#244741;text-shadow:0 1px 3px ivory,0 -
 body:not([data-scene=city]) .repo{background:#fffdf5d9;padding:3px 7px;border-radius:5px}
 @media(max-width:570px){body:not([data-scene=city]) header{padding:6px 10px;top:calc(3vh - 4px)}}
 @media(max-height:520px){body:not([data-scene=city]) header{padding:4px 6px}}
+#motion{background:#1e5552;color:white;white-space:nowrap}
+#motion:hover{background:#326d66}
+@media(max-width:670px) and (min-width:571px){body:not([data-scene=city]) aside{gap:0;right:1vw}body:not([data-scene=city]) aside button{padding:9px 7px}}
+@media(max-width:380px){aside button{padding:9px 6px}}
 </style></head>
 <body>
 <header><h1><span id="title">水城苏州</span> <i>姑苏</i></h1>
 <small id="english">Suzhou in miniature</small>
 <button id="back" hidden>← 返回全城</button></header>
-<aside><button id="labels" aria-pressed="true">地标</button><button id="rotate" aria-pressed="false">自动环绕</button><button id="shot">保存画面</button><button id="download">导出 GLB</button></aside>
+<aside><button id="labels" aria-pressed="true">地标</button><button id="motion" hidden>暂停动画</button><button id="rotate" aria-pressed="false">自动环绕</button><button id="shot">保存画面</button><button id="download">导出 GLB</button></aside>
 <div id="pins" aria-label="选择景点"></div>
 <nav id="views" aria-label="切换视角"></nav>
 <footer><span id="tip"></span>　｜　艺术沙盘，非等比例</footer>

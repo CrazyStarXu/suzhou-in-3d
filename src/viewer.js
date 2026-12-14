@@ -8,16 +8,16 @@ const $=id=>document.getElementById(id);
 const points={
  garden:{title:'苏式园林',en:'Suzhou Garden',anchor:[-15,4,-13],views:[
   ['园林全景',0,1.08,0,18,35,31,29.6],['水榭',-4.65,2.72,-3.33,16,10,11.6,9.4],
-  ['月洞门',5.65,2.06,4.88,-27,6,10,6.6],['曲桥',-2.7,1.49,1.32,39,42,14,10]]},
+  ['月洞门',5.65,2.06,4.88,-27,6,10,6.6],['曲桥',-2.7,1.49,1.32,39,42,14,10],['观鱼',.14,.45,1.43,12,71,5.8,5.6]]},
  tiger:{title:'虎丘塔',en:'Tiger Hill Pagoda',anchor:[-48.7,22,-26],views:[
   ['虎丘全景',0,8.42,0,15,19,27,37.5],['塔门',-.36,4.36,2.44,21,2,7,5.4],
   ['砖檐',-.52,11,1.1,37,11,10,7],['塔顶',-.9,20,0,-19,26,10,7.7]]},
  lake:{title:'金鸡湖',en:'Jinji Lake',anchor:[32,1,6],views:[
   ['湖区全景',0,6.05,0,12,25,44,46.5],['东方之门',-4,9,-6.4,10,9,21,24],
-  ['苏州之眼',11.25,5.45,-2.05,-14,8,16,13],['桃花岛',-10.26,2.38,3.84,20,17,12,9],['湖面',0,7.3,0,1,3,42,31]]},
+  ['苏州之眼',11.25,5.45,-2.05,-14,16,16,13.7],['桃花岛',-10.26,2.38,3.84,20,17,12,9],['湖面',0,7.3,0,1,3,42,31]]},
  canals:{title:'古城水巷',en:'Canal Town',anchor:[-27,2,10],views:[
   ['水巷全景',0,1.21,0,21,32,31,30.7],['桥下',0,1.37,-1.4,4,6,8.7,4.46],
-  ['画舫',-.76,1,6.75,17,17,8.54,6.5],['临河人家',5.11,2.1,2.86,-84,6,7.6,5.5]]}
+  ['乌篷船',-.76,.94,6.75,27,18,7.5,5.4],['临河人家',5.11,2.1,2.86,-84,6,7.6,5.5]]}
 };
 const cityViews=[['全景',0,3,0,17,36,148,107],['俯瞰',0,0,0,0,89,136,102]];
 const rad=T.MathUtils.degToRad;
@@ -45,6 +45,13 @@ async function init(){
  city.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
  let camera,controls,model,viewIndex=0,id=null,anim=null,dirty=true,returnPose,spin=false;
  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let mixer,playing=!reduced,lastTick=0,lastShadow=0;
+ function showMotion(){
+  $('motion').hidden=!id;
+  $('motion').textContent=playing?'暂停动画':'播放动画';
+ }
+ $('motion').onclick=()=>{playing=!playing;lastTick=performance.now();showMotion()};
+ document.addEventListener('visibilitychange',()=>{lastTick=performance.now()});
  const ray=new T.Raycaster();
  const cityGroups=city.children;
  const pins=Object.entries(points).map(([key,place])=>{
@@ -130,12 +137,22 @@ async function init(){
     viewIndex,w:innerWidth,h:innerHeight};
   if(model){
    scene.remove(model);
-   if(model!==city){model.children.forEach(o=>o.geometry.dispose());model.children[0].material.dispose()}
+   if(model!==city){
+    mixer.stopAllAction();mixer.uncacheRoot(model);mixer=null;
+    model.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
+    model.children[0].material.dispose();
+   }
    controls.dispose();
   }
   id=key;anim=null;viewIndex=0;dirty=true;
   const place=points[id];
   model=id?buildPlace(id):city;scene.add(model);
+  if(id){
+   mixer=new T.AnimationMixer(model);
+   mixer.clipAction(model.animations[0]).play();
+   mixer.update(0);
+  }
+  lastTick=performance.now();lastShadow=0;showMotion();
   floor.position.y=id?-1.3:-3.61;
   const span=id?(id==='lake'?26:19):80;
   Object.assign(sun.shadow.camera,{top:span,bottom:-span,left:-span,right:span,near:1,far:245});
@@ -217,12 +234,17 @@ async function init(){
   const name=$('title').textContent;
   $('download').disabled=true;
   try{
-   const data=id?await new GLTFExporter().parseAsync(model,{binary:true}):raw;
+   const data=id?await new GLTFExporter().parseAsync(model,{binary:true,animations:model.animations}):raw;
    save(new Blob([data],{type:'model/gltf-binary'}),name+'.glb');
   }finally{$('download').disabled=false}
  };
  open(route());addEventListener('resize',resize);
  function frame(now){
+  if(mixer&&playing&&!document.hidden&&now-lastTick>=1000/30-1){
+   mixer.update(Math.min((now-lastTick)/1000,.25));
+   lastTick=now;dirty=true;
+   if(now-lastShadow>=80){renderer.shadowMap.needsUpdate=true;lastShadow=now}
+  }
   if(anim)step(T.MathUtils.clamp((now-anim.start)/730,0,1));
   controls.update();
   if(dirty){

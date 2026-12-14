@@ -1,3 +1,4 @@
+import {choreograph} from './motion.js';
 import * as T from 'three';
 
 // Local axes are east, up, south. Batch the small parts into named meshes.
@@ -52,8 +53,9 @@ function beam(a,b,r,c,n=6){
 }
 function quad(a,b,c,d,col){
  const g=new T.BufferGeometry();
- g.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c,...d],3));
- g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();add(g,col);g.dispose();
+ const apex=a.every((v,i)=>Math.abs(v-d[i])<1e-8);
+ g.setAttribute('position',new T.Float32BufferAttribute(apex?[...a,...b,...c]:[...a,...b,...c,...d],3));
+ g.setIndex(apex?[0,1,2]:[0,1,2,0,2,3]);g.computeVertexNormals();add(g,col);g.dispose();
 }
 function sector(r,a,b,h,y,c){
  const path=new T.Shape();
@@ -67,10 +69,14 @@ function base(r,c=water){
   cyl(0,y,0,r*t,h,col,96);
 }
 function ripples(r,accept,count){
+ const prev=bucket;
  for(let i=0;i<count;i++){
   const x=rand(-r,r),z=rand(-r,r);
-  if(Math.hypot(x,z)<r-.57&&accept(x,z))box(x,.014,z,rand(.11,.86),.012,rand(.015,.05),pick(['#a5e1d3','#80d3c9','#359fac','#ddf5dc']));
+  if(Math.hypot(x,z)>=r-.57||!accept(x,z))continue;
+  layer('水光'+i%7);
+  box(x,.014,z,rand(.11,.74),.012,rand(.015,.05),pick(['#a5e1d3','#80d3c9','#359fac','#ddf5dc']));
  }
+ bucket=prev;
 }
 function tree(x,y,z,s,palette=greens){
  at(x,y,z,rand(0,TAU),()=>{
@@ -175,32 +181,6 @@ function bridge(x,z,width,angle,s=1){
      orb(...point(a,k,.77),.112,.125,.112,ivory);
     }
    }
-  }
- },s);
-}
-function boat(x,z,a,s=1,sail=false){
- at(x,0,z,a,()=>{
-  const wood=sail?ivory:'#814628';
-  box(0,.21,0,2.96,.31,.86,wood);
-  for(const f of [-1,1]){
-   for(const side of [-1,1])quad([1.48*f,.055,.43*side],[2.16*f,.33,0],[2.16*f,.57,0],[1.48*f,.36,.43*side],wood);
-   quad([1.48*f,.367,-.43],[1.48*f,.367,.43],[2.16*f,.57,.005],[2.16*f,.57,-.005],wood);
-   beam([-1.6,.36,.42*f],[1.6,.36,.42*f],.051,gold);
-   beam([-1.54,.04,.42*f],[-2.95,.04,.71*f],.021,ivory);
-  }
-  if(sail){
-   cyl(0,2,0,.033,3.53,ink);
-   for(const f of [-1,1])quad([f*.04,.55,0],[1.51*f,.64,0],[.22*f,f>0?3.37:2.53,0],[.04*f,f>0?3.74:2.89,0],f<0?'#f6a33e':ivory);
-  }else{
-   for(const f of [-1,1])for(const side of [-1,1])cyl(.92*f,.84,side*.39,.049,1,timber);
-   for(const f of [-1,1]){
-    box(.69*f,.5,0,.24,.25,.78,'#b97542');
-    box(0,.53,.385*f,1.82,.24,.069,timber);
-    for(let j=-3;j<=3;j++)cyl(.232*j,.62,f*.373,.025,.41,'#ad6937',6);
-    box(0,.83,f*.38,1.86,.044,.063,gold);
-   }
-   roof(0,1.27,0,2.37,1.29,.36,.09);
-   beam([-1,.69,.12],[-2.71,.03,.85],.038,timber);
   }
  },s);
 }
@@ -343,9 +323,9 @@ function canals(){
    });
   }
  }
- layer('石桥与画舫');
+ layer('石桥');
  bridge(0,-1.4,8.68,0);
- boat(-.76,6.75,1.33,1.18);boat(1.01,-7.32,-1.64,.88);
+
  layer('巷尾花木');
  for(const f of [-1,1]){
   for(const z of [-9.8,9.81])tree(f*5.41,.5,z,1.37,f>0?pink:greens);
@@ -468,25 +448,6 @@ function gate(){
   for(let k=0;k<5;k++)box(f*(.244+k*.49),18.71,0,.494,.18+k*.103,1.95,'#bcd9e2');
  }
 }
-function wheel(){
- for(const f of [-1,1]){
-  const P=(t,r)=>[r*cos(t),5.33+sin(t)*r,.245*f];
-  for(const side of [-1,1])beam([side*1.91,0,f*1.52],P(0,0),.165,ivory);
-  loop(48,(i,t)=>{
-   const q=t+PI/24;
-   beam(P(t,4.25),P(q,4.25),.075,ivory);
-   beam(P(t,3.94),P(q,3.94),.048,ivory);
-   beam(P(t,3.94),P(q,4.25),.031,'#e0d9c9');
-   beam(P(t,4.25),P(0,0),.017,ivory,4);
-   if(i%2===0&&f>0){
-    const [x,y]=P(t,4.25);
-    orb(x,y-.26,0,.316,.346,.42,i%4?red:'#da962b');
-    box(x,y-.19,0,.477,.173,.68,'#7eadaf');
-   }
-  });
- }
- beam([0,5.33,-.67],[0,5.33,.67],.49,gold,18);
-}
 function lake(){
  base(18.6,'#439fb0');
  layer('金鸡湖与滨水步道');
@@ -523,28 +484,34 @@ function lake(){
  }
  layer('苏州之眼');
  cyl(11.25,.23,-2.1,4.68,.47,stone,48);
- at(11.25,.46,-2.05,-.32,wheel);
+
  layer('桃花岛');
  cyl(-10.26,.14,3.84,4.06,.32,stone,32);
  cyl(-10.26,.31,3.84,3.88,.086,moss,32);
  at(-10.5,.35,3.88,.27,()=>pavilion(0,0,0,.81));
  loop(11,(i,t)=>{if(sin(t)<.73)tree(-10.26+3.24*cos(t),.33,3.84+3.15*sin(t),rand(.59,1.05),i%3?pink:greens)});
- layer('风帆与游船');
- for(const args of [[-3.71,7.22,.41,1.25],[4.4,5,-.52,1.64],[.47,13,-.14,.95],[10.12,9.06,.53,.85]])boat(...args,true);
- boat(-1.31,1.36,-.12,1.02);
+
 }
 export function buildPlace(id){
  seed=722;root=new T.Group();root.name=id;
  frame=new T.Matrix4();parts=new Map();
  ({tiger,garden,lake,canals})[id]();
  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.84});
- for(const [name,{p,n,c,idx}] of parts){
+ function mesh(parent,name,{p,n,c,idx}){
   const geo=new T.BufferGeometry();
   for(const [key,a] of [['position',p],['normal',n],['color',c]])geo.setAttribute(key,new T.Float32BufferAttribute(a,3));
   geo.setIndex(idx);
   const mesh=new T.Mesh(geo,mat);
-  mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);
+  mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);
  }
+ for(const [name,data] of parts)mesh(root,name,data);
+ parts.clear();
+ // Each moving piece is drawn in its own parent coordinate system.
+ frame.identity();
+ function piece(parent,name,draw){
+  layer(name);draw();mesh(parent,name,bucket);parts.delete(name);
+ }
+ choreograph(root,{piece,box,cyl,beam,orb,quad,ink,ivory,gold});
  parts=null;bucket=null;
  return root;
 }

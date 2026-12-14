@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>水城苏州 · 三维沙盘</title>
-<meta name="description" content="拖动 3D 沙盘，从虎丘塔、古城水巷到金鸡湖畔。可旋转、缩放、保存画面和导出模型。">
+<meta name="description" content="点击地标，进入苏式园林、虎丘塔、金鸡湖与古城水巷四个独立的 3D 场景。">
 <meta property="og:title" content="水城苏州 · Suzhou in 3D">
 <meta property="og:description" content="从白墙黛瓦到金鸡湖天际线，转一转这座微缩苏州。">
 <meta property="og:type" content="website">
@@ -15,29 +15,64 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="苏州微缩沙盘，左边是虎丘塔和古城水巷，右边是东方之门与金鸡湖。">
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at center,#fffdf5,#eaece2);color:#163f40;font:14px "Microsoft YaHei",sans-serif;overflow:hidden}
+*{box-sizing:border-box}
+[hidden],.off{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at center,#fffdf5,#e7ece2);color:#173f40;font:14px "Microsoft YaHei",sans-serif;overflow:hidden}
+body[data-scene=lake]{background:linear-gradient(#d6ebe9,#fff9e6 61%,#e7f2ed)}
+body[data-scene=garden]{background:radial-gradient(ellipse at center,#fffdf5,#e3ecd9)}
+body[data-scene=tiger]{background:linear-gradient(#f6ead7,#faf6ea 57%,#e7edde)}
 canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
-header{position:absolute;left:3vw;top:4vh;pointer-events:none}
+header,aside,nav,footer,.repo{position:absolute;z-index:2}
+header{left:3vw;top:4vh;pointer-events:none}
 h1{font:600 clamp(24px,2.45vw,43px) SimSun,serif;letter-spacing:.14em;margin:0}
 i{font:14px KaiTi,serif;letter-spacing:0;writing-mode:vertical-rl;display:inline-block;vertical-align:middle;background:#b04630;padding:4px 2px;border-radius:3px;color:#fffaed}
-small{font:10px Georgia,serif;letter-spacing:.28em;display:block;margin-top:9px}
-nav,aside{position:absolute;display:flex;gap:4px;background:#fffdf5ee;border:1px solid #ffffff80;box-shadow:0 5px 20px #193d3712;padding:5px;border-radius:24px}
+small{font:10px Georgia,serif;text-transform:uppercase;letter-spacing:.28em;display:block;margin-top:9px}
+nav,aside,#back{display:flex;gap:3px;background:#fffdf5f2;border:1px solid #ffffff80;box-shadow:0 5px 20px #193d3714;padding:5px;border-radius:24px}
 nav{left:50%;transform:translateX(-50%);bottom:5vh;white-space:nowrap}
 aside{right:3vw;top:4vh}
-button{font:inherit;color:inherit;border:0;border-radius:32px;background:none;cursor:pointer;padding:9px 17px}
-button:hover{background:#e3eadf}button[aria-pressed=true]{background:#1e5552;color:#fff}
-footer{position:absolute;bottom:1.5vh;width:100%;text-align:center;font-size:12px;color:#586d66;pointer-events:none}
+#back{background:#174e4c;color:ivory;pointer-events:auto;margin-top:15px;padding:9px 16px;align-items:center}
+button{font:inherit;color:inherit;border:0;border-radius:32px;background:none;cursor:pointer;padding:9px 15px}
+button:hover{background:#e3eadf}button[aria-pressed=true],#back:hover{background:#1e5552;color:white}
+button:focus-visible{outline:3px solid #ef8c3c;outline-offset:2px}
+footer{bottom:1.45vh;width:100%;text-align:center;font-size:12px;color:#536962;pointer-events:none}
+.repo{bottom:5vh;right:3vw;color:#265553;font:13px Georgia,serif}
 #status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:15px;background:#fffdf5;border-radius:8px}
-@media(max-width:720px){button{font-size:12px;padding:9px 10px}header,aside{top:3vh}aside{gap:0}small{font-size:8px}footer{font-size:10px}nav{bottom:6vh}h1{letter-spacing:.04em}i{font-size:11px}}
-@media(max-width:430px){aside{top:12vh}nav button{padding:9px 7px}}
-@media(max-width:850px){a[aria-label]{bottom:auto!important;top:8px;right:5vw!important;font-size:11px!important}}
+.pin{position:absolute;z-index:1;transform:translate(-50%,-50%);white-space:nowrap;border-radius:7px;box-shadow:0 3px 10px #133d3a30;padding:8px 12px;font-size:13px;letter-spacing:.04em;background:#144d4bf5;color:white;border:1px solid #fff8e4}
+.pin b{color:#ffda80;font:700 16px/10px Georgia;margin-left:3px}
+.pin::before,.pin::after{content:"";position:absolute;top:50%;left:50%;pointer-events:none;transform-origin:top center;transform:rotate(var(--angle));z-index:-1}
+.pin::before{width:1px;margin-left:-.5px;height:var(--len);background:linear-gradient(transparent 16px,#fff6ce 16px);filter:drop-shadow(0 1px 1px #143230)}
+.pin::after{width:8px;height:8px;border:2px solid white;box-shadow:0 0 0 4px #ffffff42,0 1px 4px #19333080;background:#df6c38;border-radius:100%;margin-left:-6px;transform:rotate(var(--angle)) translateY(calc(var(--len) - 6px))}
+.pin:hover{background:#aa4a32}
+@media(max-width:780px){
+ button{font-size:12px;padding:9px 10px}header,aside{top:3vh}aside{gap:0}small{font-size:8px}footer{font-size:10px}nav{bottom:6vh}h1{letter-spacing:.04em}i{font-size:11px}
+ .repo{bottom:auto;top:8px;right:4vw;font-size:11px}
+ .pin{font-size:12px;padding:6px 8px}
+}
+@media(max-width:570px){
+ aside{top:calc(3vh + 62px);right:50%;transform:translateX(50%);white-space:nowrap}
+ nav button{padding:9px clamp(4px,1.6vw,9px)}nav{gap:0;max-width:99vw;overflow-x:auto}
+ #back{position:fixed;top:calc(3vh + 4px);right:4vw;margin:0;padding:8px 11px}
+ .repo{top:9px}
+}
+@media(max-height:520px){
+ header{top:8px}aside{top:8px}small,footer,.repo{display:none}nav{bottom:8px}#back{margin-top:4px}
+}
+body:not([data-scene=city]) header{background:#fffdf5ed;border-radius:16px;padding:12px 15px;box-shadow:0 4px 20px #193d370d}
+body:not([data-scene=city]) footer{color:#244741;text-shadow:0 1px 3px ivory,0 -1px 3px ivory;background:#fffdf5c9;border-radius:16px;width:auto;white-space:nowrap;left:50%;transform:translateX(-50%);padding:3px 12px}
+body:not([data-scene=city]) .repo{background:#fffdf5d9;padding:3px 7px;border-radius:5px}
+@media(max-width:570px){body:not([data-scene=city]) header{padding:6px 10px;top:calc(3vh - 4px)}}
+@media(max-height:520px){body:not([data-scene=city]) header{padding:4px 6px}}
 </style></head>
 <body>
-<header><h1>水城苏州 <i>姑苏</i></h1><small>SUZHOU &nbsp; / &nbsp; IN MINIATURE</small></header>
-<aside><button id="rotate" aria-pressed="false">自动环绕</button><button id="shot">保存画面</button><button id="download">导出 GLB</button></aside>
-<nav aria-label="切换视角"><button aria-pressed="true">全景</button><button>古城水巷</button><button>虎丘塔</button><button>园林</button><button>金鸡湖</button><button>俯瞰</button></nav>
-<footer>拖动旋转　·　滚轮缩放　·　右键平移　｜　艺术沙盘，非等比例</footer>
-<div id="status">正在展开苏州沙盘…</div>
+<header><h1><span id="title">水城苏州</span> <i>姑苏</i></h1>
+<small id="english">Suzhou in miniature</small>
+<button id="back" hidden>← 返回全城</button></header>
+<aside><button id="labels" aria-pressed="true">地标</button><button id="rotate" aria-pressed="false">自动环绕</button><button id="shot">保存画面</button><button id="download">导出 GLB</button></aside>
+<div id="pins" aria-label="选择景点"></div>
+<nav id="views" aria-label="切换视角"></nav>
+<footer><span id="tip"></span>　｜　艺术沙盘，非等比例</footer>
+<div id="status" role="status">正在展开苏州沙盘…</div>
+<a class="repo" aria-label="GitHub 项目和模型下载" href="https://github.com/CrazyStarXu/suzhou-in-3d" target="_blank" rel="noopener">GitHub ↗</a>
 <script id="model" type="application/octet-stream">__DATA__</script>
 <script>__JS__</script>
-<a aria-label="GitHub 项目和模型下载" href="https://github.com/CrazyStarXu/suzhou-in-3d" target="_blank" rel="noopener" style="position:absolute;bottom:5vh;right:3vw;color:#265553;font:13px Georgia,serif">GitHub ↗</a></body></html>
+</body></html>

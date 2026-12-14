@@ -4,13 +4,26 @@
 
 [![苏州微缩沙盘全景，虎丘塔、古城水巷和金鸡湖天际线](images/suzhou.jpg)](https://crazystarxu.github.io/suzhou-in-3d/)
 
-从虎丘塔沿河往东，跨过石拱桥，穿过白墙黛瓦的古城，就能看见金鸡湖畔的东方之门。试试切换到「园林」找一找曲廊边的亭子，再从「俯瞰」看水巷如何连起整座沙盘。
+## 四个独立 3D 景点
 
-Explore Suzhou's canals, classical gardens and lakeside skyline in a miniature city. Drag to orbit, scroll or pinch to zoom, and right-drag to pan. The six camera views include a garden close-up and a bird’s-eye view.
+点击沙盘上的地标名称、对应建筑或底部景点按钮即可进入。每个景点都有单独的几何模型和近景视角。选择「返回全城」或按 Esc 可回到进入前的观察角度。复制浏览器地址即可分享当前景点。
 
-| 古城水巷 · Canals | 金鸡湖畔 · Jinji Lake |
+| 进入场景 | 近景视角 | 模型下载 |
+| --- | --- | --- |
+| [苏式园林](https://crazystarxu.github.io/suzhou-in-3d/#garden) | 水榭、月洞门、曲桥 | [garden.glb](https://github.com/CrazyStarXu/suzhou-in-3d/releases/download/v1.1.0/garden.glb) |
+| [虎丘塔](https://crazystarxu.github.io/suzhou-in-3d/#tiger) | 塔门、砖檐、塔顶 | [tiger.glb](https://github.com/CrazyStarXu/suzhou-in-3d/releases/download/v1.1.0/tiger.glb) |
+| [金鸡湖](https://crazystarxu.github.io/suzhou-in-3d/#lake) | 东方之门、苏州之眼、桃花岛、湖面 | [lake.glb](https://github.com/CrazyStarXu/suzhou-in-3d/releases/download/v1.1.0/lake.glb) |
+| [古城水巷](https://crazystarxu.github.io/suzhou-in-3d/#canals) | 桥下、画舫、临河人家 | [canals.glb](https://github.com/CrazyStarXu/suzhou-in-3d/releases/download/v1.1.0/canals.glb) |
+
+园林与水巷是苏州典型景观的艺术组合。点击「导出 GLB」即可保存正在浏览的场景。下载的全城 GLB 和 Blender 工程保留原来的全景模型，四个精细模型由[景点代码](src/places.js)单独生成。
+
+Explore Suzhou's canals, classical gardens and lakeside skyline. Select a landmark to enter its detailed 3D scene. Drag to orbit, scroll or pinch to zoom, right-drag to pan, and press Esc to return to the city.
+
+| 苏式园林 · Garden | 虎丘塔 · Tiger Hill |
 | --- | --- |
-| ![古城民居与北寺塔](images/canals.jpg) | ![金鸡湖两岸及东方之门](images/jinji-lake.jpg) |
+| [![苏式园林](images/garden-view.png)](https://crazystarxu.github.io/suzhou-in-3d/#garden) | [![虎丘塔](images/tiger-view.png)](https://crazystarxu.github.io/suzhou-in-3d/#tiger) |
+| **金鸡湖 · Jinji Lake** | **古城水巷 · Canals** |
+| [![金鸡湖](images/lake-view.png)](https://crazystarxu.github.io/suzhou-in-3d/#lake) | [![古城水巷](images/canals-view.png)](https://crazystarxu.github.io/suzhou-in-3d/#canals) |
 
 ## 浏览与编辑
 

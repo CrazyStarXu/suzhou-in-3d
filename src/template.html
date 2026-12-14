@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>水城苏州 · 三维沙盘</title>
+<meta name="description" content="拖动 3D 沙盘，从虎丘塔、古城水巷到金鸡湖畔。可旋转、缩放、保存画面和导出模型。">
+<meta property="og:title" content="水城苏州 · Suzhou in 3D">
+<meta property="og:description" content="从白墙黛瓦到金鸡湖天际线，转一转这座微缩苏州。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://crazystarxu.github.io/suzhou-in-3d/">
+<meta property="og:image" content="https://crazystarxu.github.io/suzhou-in-3d/images/suzhou.jpg">
+<meta property="og:image:width" content="2880">
+<meta property="og:image:height" content="1800">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="苏州微缩沙盘，左边是虎丘塔和古城水巷，右边是东方之门与金鸡湖。">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at center,#fffdf5,#eaece2);color:#163f40;font:14px "Microsoft YaHei",sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header{position:absolute;left:3vw;top:4vh;pointer-events:none}
+h1{font:600 clamp(24px,2.45vw,43px) SimSun,serif;letter-spacing:.14em;margin:0}
+i{font:14px KaiTi,serif;letter-spacing:0;writing-mode:vertical-rl;display:inline-block;vertical-align:middle;background:#b04630;padding:4px 2px;border-radius:3px;color:#fffaed}
+small{font:10px Georgia,serif;letter-spacing:.28em;display:block;margin-top:9px}
+nav,aside{position:absolute;display:flex;gap:4px;background:#fffdf5ee;border:1px solid #ffffff80;box-shadow:0 5px 20px #193d3712;padding:5px;border-radius:24px}
+nav{left:50%;transform:translateX(-50%);bottom:5vh;white-space:nowrap}
+aside{right:3vw;top:4vh}
+button{font:inherit;color:inherit;border:0;border-radius:32px;background:none;cursor:pointer;padding:9px 17px}
+button:hover{background:#e3eadf}button[aria-pressed=true]{background:#1e5552;color:#fff}
+footer{position:absolute;bottom:1.5vh;width:100%;text-align:center;font-size:12px;color:#586d66;pointer-events:none}
+#status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:15px;background:#fffdf5;border-radius:8px}
+@media(max-width:720px){button{font-size:12px;padding:9px 10px}header,aside{top:3vh}aside{gap:0}small{font-size:8px}footer{font-size:10px}nav{bottom:6vh}h1{letter-spacing:.04em}i{font-size:11px}}
+@media(max-width:430px){aside{top:12vh}nav button{padding:9px 7px}}
+@media(max-width:850px){a[aria-label]{bottom:auto!important;top:8px;right:5vw!important;font-size:11px!important}}
+</style></head>
+<body>
+<header><h1>水城苏州 <i>姑苏</i></h1><small>SUZHOU &nbsp; / &nbsp; IN MINIATURE</small></header>
+<aside><button id="rotate" aria-pressed="false">自动环绕</button><button id="shot">保存画面</button><button id="download">导出 GLB</button></aside>
+<nav aria-label="切换视角"><button aria-pressed="true">全景</button><button>古城水巷</button><button>虎丘塔</button><button>园林</button><button>金鸡湖</button><button>俯瞰</button></nav>
+<footer>拖动旋转　·　滚轮缩放　·　右键平移　｜　艺术沙盘，非等比例</footer>
+<div id="status">正在展开苏州沙盘…</div>
+<script id="model" type="application/octet-stream">__DATA__</script>
+<script>__JS__</script>
+<a aria-label="GitHub 项目和模型下载" href="https://github.com/CrazyStarXu/suzhou-in-3d" target="_blank" rel="noopener" style="position:absolute;bottom:5vh;right:3vw;color:#265553;font:13px Georgia,serif">GitHub ↗</a></body></html>

@@ -1,0 +1,8 @@
+src/.packages/
+src/.blender/
+src/node_modules/
+__pycache__/
+*.blend*
+*.glb
+*.png
+*.log
